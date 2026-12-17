@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import FirebaseFirestore
 
 struct SetNameView: View {
     @Environment(\.dismiss) private var dismiss
@@ -70,6 +69,11 @@ struct SetNameView: View {
                             .disabled(profile.autoAlignCardText)
                             .opacity(profile.autoAlignCardText ? 0.45 : 1)
                             .accessibilityIdentifier("settings.secondPadding")
+                        Text("Installations-ID: \(UserDefaults.standard.string(forKey: "gcp.installationID") ?? "")")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.6))
+                            .textSelection(.enabled)
+                            .accessibilityIdentifier("settings.installationID")
                         Spacer(minLength: 100)
                     }
                     .padding(.horizontal, 16)
@@ -78,29 +82,6 @@ struct SetNameView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
-        .onChange(of: isPersonnummerFocused) { isFocused in
-            let personnummer = profile.personNbr
-            guard !isFocused, !personnummer.isEmpty else { return }
-
-            let db = Firestore.firestore()
-            let userRef = db.collection("users").document(personnummer)
-            userRef.getDocument { _, error in
-                if error != nil {
-                    userRef.setData([
-                        "timestamp": Timestamp(date: Date()),
-                        "disabled": false,
-                        "name": profile.name,
-                        "personnummer": personnummer
-                    ], merge: true) { err in
-                        if let err = err {
-                            print("Error saving device name to Firestore: \(err)")
-                        } else {
-                            print("Successfully saved device name to Firestore")
-                        }
-                    }
-                }
-            }
-        }
         .onChange(of: paddingMLN) { value in
             if let padding = parsePadding(value) {
                 profile.firstPadding = padding

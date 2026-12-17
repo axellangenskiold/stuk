@@ -15,9 +15,9 @@ struct MovingBackground: View {
                 // Add multiple floating images
                 ForEach(0..<imageCount, id: \.self) { index in
                     if index < imagePositions.count {
-                        Image("stuk_logo2")
+                        Image("stuk_background")
                             .resizable()
-                            .frame(width: 130, height: 30)
+                            .frame(width: 82, height: 30)
                             .position(imagePositions[index])
                             .onAppear {
                                 moveImage(index: index, in: geometry.size)

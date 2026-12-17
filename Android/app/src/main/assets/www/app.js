@@ -9,7 +9,7 @@ D.events.forEach((event, index) => event.id = index);
 const screen = document.getElementById('screen');
 const tabs = document.getElementById('tabs');
 const overlay = document.getElementById('overlay');
-let route = {name:'home'}, routeStack = [], modal = null, cardIndex = 1, cardFlipped = false;
+let route = {name:'home'}, routeStack = [], modal = null, cardIndex = 1, cardFlipped = true;
 let calendarTab = 0, selectedDay = 16, sortChoice = 0, eventDate = 0;
 let animationHandles = [], loadingTimer = null, toastTimer = null;
 const favorites = new Set(JSON.parse(localStorage.getItem('favorites') || '[]'));
@@ -98,7 +98,7 @@ function profile() {
   return header('Profil') + `<div class="profile"><div class="group"><div class="user"><h2>${ACCOUNT.name}</h2><p>${ACCOUNT.email}</p></div>${row('edit','Redigera profil')}${row('tickets','Mina biljetter')}${row('heart','Mina rabatter')}</div><div class="group">${row('gear','Inställningar','settings')}${row('document','Allmänna villkor','noop','',true)}${row('privacy','Integritetspolicy','noop','',true)}${row('mail','Medlemsservice')}</div><button class="logout">Logga ut</button></div>`;
 }
 function settings() {
-  return header('Inställningar','back',null,'back') + `<div class="settings"><label for="fixed-name">Namn</label><input id="fixed-name" readonly value="${ACCOUNT.name}"><label for="fixed-email">E-post</label><input id="fixed-email" readonly value="${ACCOUNT.email}"><label for="fixed-person">Personnummer</label><input id="fixed-person" readonly value="${ACCOUNT.personNumber}"></div>`;
+  return header('Inställningar','back',null,'back') + `<div class="settings"><label for="fixed-name">Namn</label><input id="fixed-name" readonly value="${ACCOUNT.name}"><label for="fixed-email">E-post</label><input id="fixed-email" readonly value="${ACCOUNT.email}"><label for="fixed-person">Personnummer</label><input id="fixed-person" readonly value="${ACCOUNT.personNumber}"><p>Installations-ID: ${esc(window.STUKInstallationID || "")}</p></div>`;
 }
 function list() {
   let deals = route.category ? allDeals.filter(deal => deal.category === route.category) : [...D.hotDeals,...D.popular,...D.newDeals];
@@ -123,7 +123,7 @@ function city() { return header(D.cities[route.id].name,'back',null,'back') + `<
 function card() {
   const fronts = ['malmocard','nationcard_back','studentlundcard_back'];
   const backs = ['malmocard_back','nationcard','studentlundcard'];
-  return `<div class="moving-background">${Array.from({length:10},(_,i)=>`<img class="floating-logo" src="${D.assets.stuk_logo2}" alt="" data-logo="${i}">`).join('')}</div><div class="card-stage" role="button" tabindex="0" aria-label="Vänd kort ${cardIndex}" ${action('flip')}><div class="card-rotator ${cardFlipped?'flipped':''}"><div class="card-face front"><img src="${D.assets[fronts[cardIndex-1]]}" alt="Kort ${cardIndex}, framsida"></div><div class="card-face back"><img src="${D.assets[backs[cardIndex-1]]}" alt="Kort ${cardIndex}, baksida">${cardIndex===3?'<div class="card-cover"></div>':''}<div class="card-person ${['malmo','nation','studentlund'][cardIndex-1]}"><div>${ACCOUNT.name}</div><div class="person-number">${ACCOUNT.personNumber}</div>${cardIndex===1?'<div class="validity">GILTIGT TILL: 2025-08-31</div>':''}</div></div></div></div><div class="card-controls"><button class="card-close" ${action('close-card')}>Stäng</button>${[1,2,3].map(index=>`<button class="card-select ${index===cardIndex?'selected':''}" aria-label="Visa kort ${index}" aria-pressed="${index===cardIndex}" ${action('card-select',index)}>${index}</button>`).join('')}<button class="card-qr" aria-label="Visa QR-kod" ${action('qr')}><img src="${D.assets.qr}" alt=""></button><button class="card-refresh" aria-label="Uppdatera kort" ${action('refresh')}><img src="${D.assets.refresh}" alt=""></button></div>`;
+  return `<div class="moving-background">${Array.from({length:10},(_,i)=>`<img class="floating-logo" src="images/stuk_background.png" alt="" data-logo="${i}">`).join('')}</div><div class="card-stage" role="button" tabindex="0" aria-label="Vänd kort ${cardIndex}" ${action('flip')}><div class="card-rotator ${cardFlipped?'flipped':''}"><div class="card-face front"><img src="${D.assets[fronts[cardIndex-1]]}" alt="Kort ${cardIndex}, framsida"></div><div class="card-face back"><img src="${D.assets[backs[cardIndex-1]]}" alt="Kort ${cardIndex}, baksida">${cardIndex===3?'<div class="card-cover"></div>':''}<div class="card-person ${['malmo','nation','studentlund'][cardIndex-1]}"><div>${ACCOUNT.name}</div><div class="person-number">${ACCOUNT.personNumber}</div>${cardIndex===1?'<div class="validity">GILTIGT TILL: 2025-08-31</div>':''}</div></div></div></div><div class="card-controls"><button class="card-close" ${action('close-card')}>Stäng</button>${[1,2,3].map(index=>`<button class="card-select ${index===cardIndex?'selected':''}" aria-label="Visa kort ${index}" aria-pressed="${index===cardIndex}" ${action('card-select',index)}>${index}</button>`).join('')}<button class="card-qr" aria-label="Visa QR-kod" ${action('qr')}><img src="${D.assets.qr}" alt=""></button><button class="card-refresh" aria-label="Uppdatera kort" ${action('refresh')}><img src="${D.assets.refresh}" alt=""></button></div>`;
 }
 function startCardAnimation() {
   const width = screen.clientWidth, height = screen.clientHeight;
@@ -140,6 +140,7 @@ function startCardAnimation() {
     if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(event.clientY-startY)) {
       swiped=true;event.preventDefault();
       cardIndex=Math.max(1,Math.min(3,cardIndex+(dx<0?1:-1)));
+      cardFlipped=true;
       render();
     }
   });
@@ -195,7 +196,7 @@ function showModal(name,value='') {
 function handle(command,value='') {
   switch(command) {
     case 'tab':
-      if(value==='card'){cardIndex=1;cardFlipped=false;}
+      if(value==='card'){cardIndex=1;cardFlipped=true;}
       go({name:value},true);break;
     case 'back':window.appBack();break;
     case 'menu':showModal('menu');break;
@@ -218,7 +219,7 @@ function handle(command,value='') {
       if(favorites.has(value))favorites.delete(value);else favorites.add(value);
       localStorage.setItem('favorites',JSON.stringify([...favorites]));render(true);break;
     case 'flip':cardFlipped=!cardFlipped;document.querySelector('.card-rotator').classList.toggle('flipped',cardFlipped);break;
-    case 'card-select':cardIndex=Number(value);render();break;
+    case 'card-select':cardIndex=Number(value);cardFlipped=true;render();break;
     case 'close-card':go({name:'home'},true);break;
     case 'qr':showModal('qr');break;
     case 'refresh':showModal('loading');break;

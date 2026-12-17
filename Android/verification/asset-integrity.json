@@ -1,5 +1,5 @@
 {
-  "count": 50,
+  "count": 51,
   "assets": [
     {
       "asset": "studentlundcard",
@@ -200,6 +200,10 @@
     {
       "asset": "rituals",
       "sha256": "3cda4f0f4252dfa72faaffcb0b748271f7b36031cb45d017d3ec2afc12d67dc9"
+    },
+    {
+      "asset": "stuk_background",
+      "sha256": "47e75c0ac57da30bae6c83c04fbe820944275b8d89331c0a200b95875011f876"
     }
   ]
 }

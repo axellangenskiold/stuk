@@ -1,0 +1,32 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Installation IDs are random UUIDs stored locally by the app. No personal details
+    // or credentials are stored in these records. Listing records requires admin IAM.
+    match /installations/{installationID} {
+      allow get: if true;
+      allow list, delete: if false;
+      allow create: if installationID.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+        && request.resource.data.keys().hasOnly(['disabled', 'platform', 'bundleID', 'appVersion', 'createdAt', 'lastSeenAt'])
+        && request.resource.data.keys().hasAll(['disabled', 'platform', 'bundleID', 'appVersion', 'createdAt', 'lastSeenAt'])
+        && request.resource.data.disabled == false
+        && request.resource.data.platform in ['ios', 'android']
+        && request.resource.data.bundleID is string
+        && request.resource.data.bundleID.size() <= 150
+        && request.resource.data.appVersion is string
+        && request.resource.data.appVersion.size() <= 32
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.lastSeenAt == request.time;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeenAt'])
+        && request.resource.data.lastSeenAt == request.time;
+    }
+
+    // Older iPhone builds use these records. Keep the read path, but only admins
+    // may change access flags; clients cannot enable themselves or list people.
+    match /users/{personNumber} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+  }
+}

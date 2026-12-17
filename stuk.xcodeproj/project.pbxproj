@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+        FA00BA11CAFEBABE00000002 /* RemoteAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA00BA11CAFEBABE00000001 /* RemoteAccess.swift */; };
         FA00BA10CAFEBABE00000002 /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = FA00BA10CAFEBABE00000001 /* Fonts */; };
 		1A201C222C85F45F00A07848 /* stukApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A201C212C85F45F00A07848 /* stukApp.swift */; };
 		1A201C242C85F45F00A07848 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A201C232C85F45F00A07848 /* HomeView.swift */; };
@@ -61,6 +62,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+        FA00BA11CAFEBABE00000001 /* RemoteAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteAccess.swift; sourceTree = "<group>"; };
         FA00BA10CAFEBABE00000001 /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Fonts; sourceTree = "<group>"; };
 		1A201C1E2C85F45F00A07848 /* stuk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = stuk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A201C212C85F45F00A07848 /* stukApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = stukApp.swift; sourceTree = "<group>"; };
@@ -151,6 +153,7 @@
 			children = (
                 FA00BA10CAFEBABE00000001 /* Fonts */,
 				1A201C212C85F45F00A07848 /* stukApp.swift */,
+                FA00BA11CAFEBABE00000001 /* RemoteAccess.swift */,
 				1A2ABCAB2D7A25A80075C3C8 /* GoogleService-Info.plist */,
 				1A201C232C85F45F00A07848 /* HomeView.swift */,
 				1ACA76E12C933704001EBBB1 /* CalenderView.swift */,
@@ -366,6 +369,7 @@
 				1ACA76EC2C9338D9001EBBB1 /* TicketView.swift in Sources */,
 				1ACA76EA2C9338AD001EBBB1 /* Destination.swift in Sources */,
 				1A201C222C85F45F00A07848 /* stukApp.swift in Sources */,
+                FA00BA11CAFEBABE00000002 /* RemoteAccess.swift in Sources */,
 				1A5E79D02CB54E85000D3ACF /* BackgroundView2.swift in Sources */,
 				1ACA76F02C9351FB001EBBB1 /* CalenderCard.swift in Sources */,
 				1A2E93962C9B737E00FD5380 /* TicketCard.swift in Sources */,
@@ -540,7 +544,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"stuk/Preview Content\"";
 				DEVELOPMENT_TEAM = 7WN3ACZRL9;
 				ENABLE_PREVIEWS = YES;
@@ -554,7 +558,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.axellangenskiold.stuk1;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -575,7 +579,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_ASSET_PATHS = "\"stuk/Preview Content\"";
 				DEVELOPMENT_TEAM = 7WN3ACZRL9;
 				ENABLE_PREVIEWS = YES;
@@ -589,7 +593,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.axellangenskiold.stuk1;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -609,11 +613,11 @@
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 7WN3ACZRL9;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.axellangenskiold.stukTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -629,11 +633,11 @@
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 7WN3ACZRL9;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.4;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.axellangenskiold.stukTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -648,10 +652,10 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 7WN3ACZRL9;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.axellangenskiold.stukUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
@@ -666,10 +670,10 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 7WN3ACZRL9;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.axellangenskiold.stukUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;

@@ -1,1 +1,1 @@
-d04a7be37cf009dc7635f7cf4daadc2077c4de3d5144c59e98d7eb90b60bd15d  dist/STUK-Rurik-Hagman.apk
+beb27086cb3e23878243ad2fccc9b3b4500ba24e4a56e2c9a2080cd7977d616c  STUK-Rurik-Hagman.apk

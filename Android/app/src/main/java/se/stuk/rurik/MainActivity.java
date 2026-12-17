@@ -16,9 +16,10 @@ import android.widget.FrameLayout;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
-/** Offline Android host. Only packaged assets are served; no network permission or JS bridge. */
+/** Packaged WebView interface with a native GCP access gate. */
 public final class MainActivity extends Activity {
     public WebView webView;
+    private RemoteAccess remoteAccess;
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -41,6 +42,9 @@ public final class MainActivity extends Activity {
         settings.setSupportZoom(false);
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                if (remoteAccess != null) remoteAccess.publishID();
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !"app.stuk.local".equals(request.getUrl().getHost());
             }
@@ -60,6 +64,7 @@ public final class MainActivity extends Activity {
         FrameLayout container = new FrameLayout(this);
         container.setBackgroundColor(Color.BLACK);
         container.addView(webView, new FrameLayout.LayoutParams(-1, -1));
+        remoteAccess = new RemoteAccess(this, webView, container);
         setContentView(container);
         // API 35 draws edge to edge by default. Keep controls inside the real Android system bars.
         container.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -81,7 +86,7 @@ public final class MainActivity extends Activity {
         });
     }
     @Override protected void onSaveInstanceState(Bundle state) { super.onSaveInstanceState(state); webView.saveState(state); }
-    @Override protected void onPause() { webView.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); webView.onResume(); }
-    @Override protected void onDestroy() { webView.destroy(); super.onDestroy(); }
+    @Override protected void onPause() { remoteAccess.pause(); webView.onPause(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); webView.onResume(); remoteAccess.start(); }
+    @Override protected void onDestroy() { remoteAccess.close(); webView.destroy(); super.onDestroy(); }
 }

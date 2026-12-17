@@ -74,7 +74,14 @@ for _ in range(30):
     if js('!!window.appBack'): break
     time.sleep(.2)
 
-check('Home starts offline with five navigation tabs', 'route.name === "home" && document.querySelectorAll(".tab").length === 5')
+for _ in range(30):
+    adb('shell', 'uiautomator', 'dump', '/sdcard/stuk-access-ui.xml')
+    if b'android.webkit.WebView' in adb('exec-out', 'cat', '/sdcard/stuk-access-ui.xml'):
+        break
+    time.sleep(1)
+else:
+    raise AssertionError('The native GCP access gate did not unlock the app')
+check('GCP-verified home has five navigation tabs', 'route.name === "home" && document.querySelectorAll(".tab").length === 5 && !!window.STUKInstallationID')
 check('S22 layout uses the 390 point reference canvas without horizontal overflow', 'innerWidth===390 && screen.scrollWidth===screen.clientWidth')
 time.sleep(1.5) # Wait for the first Android surface composition after the cold launch.
 screenshot('home')
@@ -135,21 +142,22 @@ screenshot('nearby')
 click('[data-action="city"][data-value="2"]')
 check('City page opens', 'route.name==="city" && screen.textContent.includes("Lund")')
 tab('card')
-check('Card opens with original artwork', 'cardIndex===1 && document.querySelector(".card-face.front img").complete && document.querySelector(".card-face.front img").naturalWidth>0')
-screenshot('card-1-front')
-click('.card-stage')
-check('Card flips and uses the fixed identity', 'cardFlipped && document.querySelector(".card-person").textContent.includes("Rurik Hagman") && document.querySelector(".card-person").textContent.includes("0105013338")')
+check('Card opens on the name side', 'cardIndex===1 && cardFlipped && document.querySelector(".card-face.back img").naturalWidth>0')
 screenshot('card-1-back')
+click('.card-stage')
+check('Card flips to the artwork and retains the fixed identity', '!cardFlipped && document.querySelector(".card-person").textContent.includes("Rurik Hagman") && document.querySelector(".card-person").textContent.includes("0105013338")')
+screenshot('card-1-front')
 click('[data-action="card-select"][data-value="2"]')
-check('Second card selects correctly and preserves its face', 'cardIndex===2 && cardFlipped && document.querySelector(".card-person").classList.contains("nation")')
+check('Second card selects the name side after flipping the first', 'cardIndex===2 && cardFlipped && document.querySelector(".card-person").classList.contains("nation")')
 screenshot('card-2-back')
 click('[data-action="card-select"][data-value="3"]')
 check('Third card selects correctly', 'cardIndex===3 && document.querySelector(".card-person").classList.contains("studentlund")')
 screenshot('card-3-back')
 click('[data-action="card-select"][data-value="1"]')
+click('.card-stage')
 # Physical swipe across the actual emulator surface, not a call to the app handler.
 adb('shell','input','swipe','850','1100','200','1100','250');time.sleep(.3)
-check('Physical swipe selects the next card', 'cardIndex===2')
+check('Physical swipe selects the next card on its name side', 'cardIndex===2 && cardFlipped')
 click('[data-action="qr"]')
 check('QR overlay uses the original bundled image', 'modal.name==="qr" && document.querySelector(".qr-card").naturalWidth>0')
 screenshot('qr')

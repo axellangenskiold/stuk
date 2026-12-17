@@ -4,7 +4,9 @@ Open STUK-Rurik-Hagman.apk on the phone.
 If Android asks, allow installation from the browser or file manager you used.
 Tap Install, then Open.
 
-The app includes the fixed Rurik Hagman profile and runs offline.
+Version 1.1 includes the fixed Rurik Hagman profile. An internet connection is required.
+Every installation registers with GCP automatically and starts enabled.
+Cards open on the name side; the moving background says STUK.
 No computer, Android Studio, or extra asset installation is needed after downloading.
 
 For a direct Wi-Fi download from the Mac, run:

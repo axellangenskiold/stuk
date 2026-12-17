@@ -80,12 +80,12 @@ final class stukUITests: XCTestCase {
         app.buttons["Tillbaka"].tap()
         app.buttons["tab.card"].tap()
         XCTAssertTrue(app.images["card.artwork.host"].firstMatch.waitForExistence(timeout: 5))
-        try visibleCard(in: app, mode: "host").tap()
         var hostNamePositions: [Int: CGFloat] = [:]
         for index in 1...3 {
             if index > 1 { app.buttons[String(index)].tap() }
             let name = app.staticTexts["card.name"]
             XCTAssertTrue(name.waitForExistence(timeout: 5))
+            XCTAssertEqual(app.otherElements["card.faces"].value as? String, "Namnsida")
             XCTAssertEqual(name.label, "Axel Langenskiöld")
             XCTAssertEqual(app.staticTexts["card.personNbr"].label, "020117-3713")
             let card = try visibleCard(in: app, mode: "host")
@@ -95,6 +95,8 @@ final class stukUITests: XCTestCase {
             screenshot.name = "Aligned host card \(index)"
             screenshot.lifetime = .keepAlways
             add(screenshot)
+            card.tap()
+            XCTAssertEqual(app.otherElements["card.faces"].value as? String, "Bildsida")
         }
         app.buttons["Stäng"].tap()
 
@@ -106,7 +108,6 @@ final class stukUITests: XCTestCase {
         app.buttons["tab.card"].tap()
         let custom = app.images["card.artwork.custom"].firstMatch
         XCTAssertTrue(custom.waitForExistence(timeout: 5))
-        try visibleCard(in: app).tap()
         var nationNameY: CGFloat = 0
         for index in 1...3 {
             if index > 1 { app.buttons[String(index)].tap() }
@@ -124,6 +125,15 @@ final class stukUITests: XCTestCase {
             add(screenshot)
             if index == 2 { nationNameY = name.frame.minY }
         }
+        try visibleCard(in: app).tap()
+        XCTAssertEqual(app.otherElements["card.faces"].value as? String, "Bildsida")
+        try visibleCard(in: app).swipeRight()
+        XCTAssertTrue(app.staticTexts["card.name"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["2"].isEnabled)
+        try visibleCard(in: app).tap()
+        try visibleCard(in: app).swipeLeft()
+        XCTAssertTrue(app.staticTexts["card.name"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["3"].isEnabled)
         app.buttons["Stäng"].tap()
         openSettings(in: app)
         XCTAssertEqual(host.value as? String, "0")
@@ -131,7 +141,6 @@ final class stukUITests: XCTestCase {
         replaceText(in: paddingField, with: "10")
         app.buttons["Tillbaka"].tap()
         app.buttons["tab.card"].tap()
-        try visibleCard(in: app).tap()
         app.buttons["2"].tap()
         XCTAssertEqual(app.staticTexts["card.name"].frame.minY, nationNameY + 10, accuracy: 1)
         app.buttons["Stäng"].tap()
@@ -139,7 +148,6 @@ final class stukUITests: XCTestCase {
         host.tap()
         app.buttons["Tillbaka"].tap()
         app.buttons["tab.card"].tap()
-        try visibleCard(in: app, mode: "host").tap()
         app.buttons["2"].tap()
         XCTAssertEqual(app.staticTexts["card.name"].label, "Axel Langenskiöld")
         XCTAssertEqual(app.staticTexts["card.name"].frame.minY, nationNameY + 10, accuracy: 1)

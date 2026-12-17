@@ -3,9 +3,9 @@ import SwiftUI
 struct CardView: View {
     @Binding var path: NavigationPath
     
-    @State private var isFlipped = true
-    @State var frontDegree = 0.0
-    @State var backDegree = -90.0
+    @State private var isFlipped = false
+    @State var frontDegree = 90.0
+    @State var backDegree = 0.0
     let durationDelay: CGFloat = 0.15
     @State var isLoadingCard = false // State to track if loading card is shown
     @State var isShowingQR = false // State to track if the QR image is shown
@@ -23,8 +23,14 @@ struct CardView: View {
                 Spacer()
                 ZStack {
                     FlipableCardView(degree: $frontDegree, isFake: false, circle: $circle)
+                        .accessibilityHidden(!isFlipped)
                     FlipableCardView(degree: $backDegree, isFake: true, circle: $circle)
+                        .accessibilityHidden(isFlipped)
                 }
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("card.faces")
+                .accessibilityValue(isFlipped ? "Bildsida" : "Namnsida")
                 .onTapGesture {
                     flipCard()
                 }
@@ -168,6 +174,22 @@ struct CardView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
+        .onAppear {
+            showNameSide()
+        }
+        .onChange(of: circle) { _ in
+            showNameSide()
+        }
+    }
+
+    private func showNameSide() {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            isFlipped = false
+            frontDegree = 90
+            backDegree = 0
+        }
     }
     
     func flipCard() {
