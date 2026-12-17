@@ -6,9 +6,17 @@
 //
 
 import Foundation
+import Combine
 
-class Shared {
+enum SemesterDates {
+    static let couponExpiry = "31 dec 2026"
+}
+
+final class Shared: ObservableObject {
+    static let hostName = "Axel Langenskiöld"
+    static let hostPersonNbr = "020117-3713"
     static let shared = Shared()
+    private let defaults: UserDefaults
     
     static func sanitizeString(_ input: String) -> String {
         let lettersOnly = input.replacingOccurrences(of: "[^a-zA-Z ]", with: "", options: .regularExpression)
@@ -20,38 +28,67 @@ class Shared {
     //////////////////////////////////////////////////////////////////////////////////////////////////
 //    /AXEL LANGENSKIÖLD AXEL LANGENSKIÖLD AXEL LANGENSKIÖLD
 //
-    var name: String = "Axel Langenskiöld"
+    @Published var name: String = Shared.hostName {
+        didSet { defaults.set(name, forKey: "name") }
+    }
 
-    var initials: String = "AL"
+    @Published var initials: String = "AL" {
+        didSet { defaults.set(initials, forKey: "initials") }
+    }
 
-    var email: String = "axel@langenskiold.se"
+    @Published var email: String = "axel@langenskiold.se" {
+        didSet { defaults.set(email, forKey: "mail") }
+    }
 
-    var personNbr: String = "020117-3713"
+    @Published var personNbr: String = Shared.hostPersonNbr {
+        didSet { defaults.set(personNbr, forKey: "personnummer") }
+    }
 
-    var isLangs: Bool = false
+    @Published var isLangs: Bool = true {
+        didSet { defaults.set(isLangs, forKey: "isBigLangs") }
+    }
+
+    @Published var isHost: Bool = true {
+        didSet { defaults.set(isHost, forKey: "isHost") }
+    }
+
+    @Published var autoAlignCardText: Bool = true {
+        didSet { defaults.set(autoAlignCardText, forKey: "autoAlignCardText") }
+    }
     
-    var firstPadding: CGFloat = 73
+    @Published var firstPadding: CGFloat = 73 {
+        didSet { defaults.set(Double(firstPadding), forKey: "firstPadding") }
+    }
     
-    var secondPadding: CGFloat = 0
+    @Published var secondPadding: CGFloat = 0 {
+        didSet { defaults.set(Double(secondPadding), forKey: "secondPadding") }
+    }
 
-    /// Apply personal build defaults before either the profile or Firebase reads them.
-    func configureForAxel(defaults: UserDefaults = .standard) {
-        name = "Axel Langenskiöld"
-        initials = "AL"
-        email = "axel@langenskiold.se"
-        personNbr = "020117-3713"
-        isLangs = true
-        firstPadding = 73
-        secondPadding = 0
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
 
-        defaults.set(name, forKey: "name")
-        defaults.set(personNbr, forKey: "personnummer")
-        defaults.set(email, forKey: "mail")
-        defaults.set(initials, forKey: "initials")
-        defaults.removeObject(forKey: "intials")
-        defaults.set(isLangs, forKey: "isBigLangs")
-        defaults.set(Double(firstPadding), forKey: "firstPadding")
-        defaults.set(Double(secondPadding), forKey: "secondPadding")
+        // Defaults are fallbacks for a fresh install, never replacements for saved edits.
+        defaults.register(defaults: [
+            "name": name,
+            "personnummer": personNbr,
+            "mail": email,
+            "initials": initials,
+            "isBigLangs": isLangs,
+            "isHost": isHost,
+            "autoAlignCardText": autoAlignCardText,
+            "firstPadding": Double(firstPadding),
+            "secondPadding": Double(secondPadding)
+        ])
+
+        name = defaults.string(forKey: "name") ?? name
+        personNbr = defaults.string(forKey: "personnummer") ?? personNbr
+        email = defaults.string(forKey: "mail") ?? email
+        initials = defaults.string(forKey: "initials") ?? initials
+        isLangs = defaults.bool(forKey: "isBigLangs")
+        isHost = defaults.bool(forKey: "isHost")
+        autoAlignCardText = defaults.bool(forKey: "autoAlignCardText")
+        firstPadding = CGFloat(defaults.double(forKey: "firstPadding"))
+        secondPadding = CGFloat(defaults.double(forKey: "secondPadding"))
     }
     ////////////////////////////////////////////////////////////////////////////////////////////////
     ///VICTOR EKSTORM VICTOR EKSTORM VICTOR EKSTORM
@@ -224,5 +261,4 @@ class Shared {
 
     
     
-    private init() {}
 }

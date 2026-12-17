@@ -32,7 +32,7 @@ struct TicketCard: View {
                         .padding(.bottom, 16)
                         .foregroundStyle(.black)
                     
-                    Text("Gäller till den 30 sep. 2024")
+                    Text("Gäller till den \(SemesterDates.couponExpiry)")
                         .font(.custom("Arial", size: 10))
                         .foregroundStyle(.gray)
                 }

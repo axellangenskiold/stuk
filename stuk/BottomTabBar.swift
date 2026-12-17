@@ -69,6 +69,7 @@ struct BottomTabBar: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("tab.\(item)")
     }
 
     private func navigate(to item: TabItem) {

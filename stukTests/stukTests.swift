@@ -6,31 +6,45 @@
 //
 
 import XCTest
+import Combine
 @testable import stuk
 
 final class stukTests: XCTestCase {
-
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
-    func testExample() throws {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // Any test you write for XCTest can be annotated as throws and async.
-        // Mark your test throws to produce an unexpected failure when your test encounters an uncaught error.
-        // Mark your test async to allow awaiting for asynchronous code to complete. Check the results with assertions afterwards.
-    }
-
-    func testPerformanceExample() throws {
-        // This is an example of a performance test case.
-        self.measure {
-            // Put the code you want to measure the time of here.
+    func testSettingsPublishImmediatelyAndSurviveReload() throws {
+        let suiteName = "stukTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let profile = Shared(defaults: defaults)
+        XCTAssertTrue(profile.isHost)
+        XCTAssertTrue(profile.autoAlignCardText)
+        let published = expectation(description: "Views receive the edited name")
+        let subscription = profile.$name.dropFirst().sink { name in
+            XCTAssertEqual(name, "Test Person")
+            published.fulfill()
         }
-    }
 
+        profile.name = "Test Person"
+        profile.personNbr = "000101-0000"
+        profile.email = "test@example.com"
+        profile.initials = "TP"
+        profile.isLangs = false
+        profile.isHost = false
+        profile.autoAlignCardText = false
+        profile.firstPadding = 0
+        profile.secondPadding = 78.5
+
+        wait(for: [published], timeout: 1)
+        withExtendedLifetime(subscription) {}
+
+        let reloaded = Shared(defaults: defaults)
+        XCTAssertEqual(reloaded.name, "Test Person")
+        XCTAssertEqual(reloaded.personNbr, "000101-0000")
+        XCTAssertEqual(reloaded.email, "test@example.com")
+        XCTAssertEqual(reloaded.initials, "TP")
+        XCTAssertFalse(reloaded.isLangs)
+        XCTAssertFalse(reloaded.isHost)
+        XCTAssertFalse(reloaded.autoAlignCardText)
+        XCTAssertEqual(reloaded.firstPadding, 0)
+        XCTAssertEqual(reloaded.secondPadding, 78.5)
+    }
 }

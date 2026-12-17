@@ -55,7 +55,7 @@ struct stukApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
 
     init() {
-        Shared.shared.configureForAxel()
+        _ = Shared.shared
     }
 
     var body: some Scene {

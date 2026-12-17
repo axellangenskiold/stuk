@@ -202,7 +202,35 @@ struct CalenderView: View {
 
 struct CalendarModalView: View {
     let onClose: () -> Void
-    @State private var selected: Int? = 16
+    @State private var selected: Date? = Date()
+    private let displayedMonth = Date()
+
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "sv_SE")
+        calendar.timeZone = TimeZone(identifier: "Europe/Stockholm")!
+        calendar.firstWeekday = 2
+        return calendar
+    }
+
+    private var monthTitle: String {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = calendar.locale
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = "LLLL yyyy"
+        return formatter.string(from: displayedMonth).capitalized
+    }
+
+    private var monthDays: [Date] {
+        let firstDay = calendar.dateInterval(of: .month, for: displayedMonth)!.start
+        let leadingDays = (calendar.component(.weekday, from: firstDay) - calendar.firstWeekday + 7) % 7
+        let daysInMonth = calendar.range(of: .day, in: .month, for: firstDay)!.count
+        let cellCount = ((leadingDays + daysInMonth + 6) / 7) * 7
+        return (0..<cellCount).map {
+            calendar.date(byAdding: .day, value: $0 - leadingDays, to: firstDay)!
+        }
+    }
 
     var body: some View {
         VStack {
@@ -221,20 +249,14 @@ struct CalendarModalView: View {
                 }
                 .padding(.top, 18)
 
-                Text("Maj 2026")
+                Text(monthTitle)
                     .foregroundStyle(.white)
                     .font(.system(size: 16, weight: .semibold))
 
                 let cols = Array(repeating: GridItem(.flexible(), spacing: 12), count: 7)
                 LazyVGrid(columns: cols, spacing: 14) {
-                    ForEach(27...31, id: \.self) { d in
-                        dayCell(d, dim: true)
-                    }
-                    ForEach(1...31, id: \.self) { d in
-                        dayCell(d, dim: false)
-                    }
-                    ForEach(1...7, id: \.self) { d in
-                        dayCell(d, dim: true)
+                    ForEach(monthDays, id: \.self) { date in
+                        dayCell(date, dim: !calendar.isDate(date, equalTo: displayedMonth, toGranularity: .month))
                     }
                 }
                 .padding(.horizontal, 16)
@@ -246,17 +268,18 @@ struct CalendarModalView: View {
     }
 
     @ViewBuilder
-    private func dayCell(_ day: Int, dim: Bool) -> some View {
+    private func dayCell(_ date: Date, dim: Bool) -> some View {
+        let isSelected = selected.map { calendar.isDate($0, inSameDayAs: date) } ?? false
         VStack(spacing: 2) {
-            Text("\(day)")
-                .foregroundStyle(selected == day ? .white : (dim ? .white.opacity(0.35) : .white))
-                .font(.system(size: 16, weight: selected == day ? .heavy : .regular))
+            Text("\(calendar.component(.day, from: date))")
+                .foregroundStyle(isSelected ? .white : (dim ? .white.opacity(0.35) : .white))
+                .font(.system(size: 16, weight: isSelected ? .heavy : .regular))
             Circle()
                 .fill(dim ? Color.clear : Color.blue)
                 .frame(width: 5, height: 5)
         }
         .frame(maxWidth: .infinity, minHeight: 36)
-        .onTapGesture { if !dim { selected = day } }
+        .onTapGesture { if !dim { selected = date } }
     }
 }
 

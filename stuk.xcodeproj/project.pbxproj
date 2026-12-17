@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+        FA00BA10CAFEBABE00000002 /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = FA00BA10CAFEBABE00000001 /* Fonts */; };
 		1A201C222C85F45F00A07848 /* stukApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A201C212C85F45F00A07848 /* stukApp.swift */; };
 		1A201C242C85F45F00A07848 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A201C232C85F45F00A07848 /* HomeView.swift */; };
 		1A201C282C85F46100A07848 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1A201C272C85F46100A07848 /* Assets.xcassets */; };
@@ -60,6 +61,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+        FA00BA10CAFEBABE00000001 /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Fonts; sourceTree = "<group>"; };
 		1A201C1E2C85F45F00A07848 /* stuk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = stuk.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A201C212C85F45F00A07848 /* stukApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = stukApp.swift; sourceTree = "<group>"; };
 		1A201C232C85F45F00A07848 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -147,6 +149,7 @@
 		1A201C202C85F45F00A07848 /* stuk */ = {
 			isa = PBXGroup;
 			children = (
+                FA00BA10CAFEBABE00000001 /* Fonts */,
 				1A201C212C85F45F00A07848 /* stukApp.swift */,
 				1A2ABCAB2D7A25A80075C3C8 /* GoogleService-Info.plist */,
 				1A201C232C85F45F00A07848 /* HomeView.swift */,
@@ -322,6 +325,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                FA00BA10CAFEBABE00000002 /* Fonts in Resources */,
 				1A201C2B2C85F46100A07848 /* Preview Assets.xcassets in Resources */,
 				1A201C282C85F46100A07848 /* Assets.xcassets in Resources */,
 				1A2ABCAC2D7A25A80075C3C8 /* GoogleService-Info.plist in Resources */,

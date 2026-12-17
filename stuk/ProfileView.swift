@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ProfileView: View {
     @Binding var path: NavigationPath
+    @ObservedObject private var profile = Shared.shared
 
     var body: some View {
         ZStack {
@@ -69,10 +70,10 @@ struct ProfileView: View {
     private var userCard: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(Shared.shared.name)
+                Text(profile.name)
                     .font(.system(size: 22, weight: .heavy))
                     .foregroundStyle(.white)
-                Text(Shared.shared.email)
+                Text(profile.email)
                     .font(.system(size: 14))
                     .foregroundStyle(.white.opacity(0.5))
             }
@@ -141,6 +142,7 @@ struct ProfileView: View {
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 18)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

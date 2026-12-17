@@ -10,13 +10,10 @@ import FirebaseFirestore
 
 struct SetNameView: View {
     @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var profile = Shared.shared
 
-    @State var name: String
-    @State var personnummer: String
-    @State var mail: String
-    @State var initialer: String
-    @State var paddingMLN: String
-    @State var paddingVanligt: String
+    @State private var paddingMLN: String
+    @State private var paddingVanligt: String
 
     @FocusState private var isNameFocused: Bool
     @FocusState private var isPersonnummerFocused: Bool
@@ -27,12 +24,8 @@ struct SetNameView: View {
 
     init() {
         let profile = Shared.shared
-        self.name = profile.name
-        self.personnummer = profile.personNbr
-        self.mail = profile.email
-        self.initialer = profile.initials
-        self.paddingMLN = String(Int(profile.firstPadding))
-        self.paddingVanligt = String(Int(profile.secondPadding))
+        self.paddingMLN = Double(profile.firstPadding).formatted(.number.grouping(.never))
+        self.paddingVanligt = Double(profile.secondPadding).formatted(.number.grouping(.never))
     }
 
     var body: some View {
@@ -43,12 +36,40 @@ struct SetNameView: View {
                 headerBar
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 14) {
-                        field(placeholder: "Firstname Lastname", text: $name, focus: $isNameFocused)
-                        field(placeholder: "personnummer: YYMMDD-XXXX", text: $personnummer, focus: $isPersonnummerFocused)
-                        field(placeholder: "mail", text: $mail, focus: $isMailFocused)
-                        field(placeholder: "initialer: AL", text: $initialer, focus: $isInitialerFocused)
-                        field(placeholder: "padding malmökort (mellan 70 - 80)", text: $paddingMLN, focus: $isPaddingMLNFocused, keyboard: .numberPad)
-                        field(placeholder: "padding studentlundkort (mellan 70 - 80)", text: $paddingVanligt, focus: $isPaddingVanligtFocused, keyboard: .numberPad)
+                        Toggle("Is host", isOn: $profile.isHost)
+                            .tint(.green)
+                            .foregroundStyle(.white)
+                            .padding(16)
+                            .background(RoundedRectangle(cornerRadius: 12).fill(Color(white: 0.10)))
+                            .accessibilityIdentifier("settings.isHost")
+                        Text(profile.isHost ? "Korten visar värdens namn och personnummer med samma textjustering som nedan." : "Korten visar uppgifterna nedan.")
+                            .font(.footnote)
+                            .foregroundStyle(.white.opacity(0.6))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        field(placeholder: "Firstname Lastname", text: $profile.name, focus: $isNameFocused)
+                            .accessibilityIdentifier("settings.name")
+                        field(placeholder: "personnummer: YYMMDD-XXXX", text: $profile.personNbr, focus: $isPersonnummerFocused)
+                        field(placeholder: "mail", text: $profile.email, focus: $isMailFocused)
+                            .accessibilityIdentifier("settings.email")
+                        field(placeholder: "initialer: AL", text: $profile.initials, focus: $isInitialerFocused)
+                        Toggle("Automatisk textjustering", isOn: $profile.autoAlignCardText)
+                            .tint(.green)
+                            .foregroundStyle(.white)
+                            .padding(16)
+                            .background(RoundedRectangle(cornerRadius: 12).fill(Color(white: 0.10)))
+                            .accessibilityIdentifier("settings.autoAlign")
+                        Text(profile.autoAlignCardText ? "Namn och personnummer följer kortets tryckta vänsterkant." : "Justera textens placering med padding nedan.")
+                            .font(.footnote)
+                            .foregroundStyle(.white.opacity(0.6))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        field(placeholder: "padding malmökort (mellan 70 - 80)", text: $paddingMLN, focus: $isPaddingMLNFocused, keyboard: .decimalPad)
+                            .disabled(profile.autoAlignCardText)
+                            .opacity(profile.autoAlignCardText ? 0.45 : 1)
+                            .accessibilityIdentifier("settings.firstPadding")
+                        field(placeholder: "padding studentlundkort (mellan 70 - 80)", text: $paddingVanligt, focus: $isPaddingVanligtFocused, keyboard: .decimalPad)
+                            .disabled(profile.autoAlignCardText)
+                            .opacity(profile.autoAlignCardText ? 0.45 : 1)
+                            .accessibilityIdentifier("settings.secondPadding")
                         Spacer(minLength: 100)
                     }
                     .padding(.horizontal, 16)
@@ -57,11 +78,9 @@ struct SetNameView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
-        .onChange(of: isNameFocused) { _ in
-            UserDefaults.standard.set(name, forKey: "name")
-        }
-        .onChange(of: isPersonnummerFocused) { _ in
-            UserDefaults.standard.set(personnummer, forKey: "personnummer")
+        .onChange(of: isPersonnummerFocused) { isFocused in
+            let personnummer = profile.personNbr
+            guard !isFocused, !personnummer.isEmpty else { return }
 
             let db = Firestore.firestore()
             let userRef = db.collection("users").document(personnummer)
@@ -70,7 +89,7 @@ struct SetNameView: View {
                     userRef.setData([
                         "timestamp": Timestamp(date: Date()),
                         "disabled": false,
-                        "name": UserDefaults.standard.string(forKey: "name") ?? name,
+                        "name": profile.name,
                         "personnummer": personnummer
                     ], merge: true) { err in
                         if let err = err {
@@ -82,18 +101,22 @@ struct SetNameView: View {
                 }
             }
         }
-        .onChange(of: isMailFocused) { _ in
-            UserDefaults.standard.set(mail, forKey: "mail")
+        .onChange(of: paddingMLN) { value in
+            if let padding = parsePadding(value) {
+                profile.firstPadding = padding
+            }
         }
-        .onChange(of: isInitialerFocused) { _ in
-            UserDefaults.standard.set(initialer, forKey: "initials")
+        .onChange(of: paddingVanligt) { value in
+            if let padding = parsePadding(value) {
+                profile.secondPadding = padding
+            }
         }
-        .onChange(of: isPaddingMLNFocused) { _ in
-            UserDefaults.standard.set(Double(paddingMLN), forKey: "firstPadding")
-        }
-        .onChange(of: isPaddingVanligtFocused) { _ in
-            UserDefaults.standard.set(Double(paddingVanligt), forKey: "secondPadding")
-        }
+    }
+
+    private func parsePadding(_ text: String) -> CGFloat? {
+        guard let value = Double(text.replacingOccurrences(of: ",", with: ".")),
+              value.isFinite else { return nil }
+        return CGFloat(value)
     }
 
     private var headerBar: some View {
@@ -110,6 +133,7 @@ struct SetNameView: View {
                         .background(Circle().fill(Color.white.opacity(0.1)))
                         .padding(.leading, 16)
                 }
+                .accessibilityLabel("Tillbaka")
                 Spacer()
             }
         }
