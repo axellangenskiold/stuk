@@ -44,6 +44,7 @@ final class RemoteAccess: ObservableObject {
                 }
                 try await installation.setData([
                     "disabled": false,
+                    "name": String(profile.name.prefix(200)),
                     "platform": "ios",
                     "bundleID": Bundle.main.bundleIdentifier ?? "",
                     "appVersion": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0",
@@ -66,13 +67,23 @@ final class RemoteAccess: ObservableObject {
                 let userSnapshot = try await user.getDocument(source: .server)
                 personDisabled = userSnapshot.data()?["disabled"] as? Bool ?? false
             }
-            try await installation.updateData(["lastSeenAt": FieldValue.serverTimestamp()])
+            try await installation.updateData(["lastSeenAt": FieldValue.serverTimestamp(), "name": String(profile.name.prefix(200))])
             status = disabled || personDisabled ? .disabled : .allowed
             watch(installation: installation, user: user, personNumber: personNumber)
         } catch {
             // Cached data and failed requests never unlock the app.
             status = .unavailable
             NSLog("STUK access verification failed: %@", error.localizedDescription)
+        }
+    }
+
+    func syncName() async {
+        guard defaults.bool(forKey: "gcp.registered") else { return }
+        do {
+            try await Firestore.firestore().collection("installations").document(installationID)
+                .updateData(["name": String(Shared.shared.name.prefix(200)), "lastSeenAt": FieldValue.serverTimestamp()])
+        } catch {
+            NSLog("STUK name sync will retry on the next access check: %@", error.localizedDescription)
         }
     }
 
@@ -114,6 +125,7 @@ struct AccessControlledAppView: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var access = RemoteAccess()
     @State private var hasOpened = false
+    @ObservedObject private var profile = Shared.shared
 
     var body: some View {
         ZStack {
@@ -156,6 +168,11 @@ struct AccessControlledAppView: View {
             if phase == .active {
                 Task { await access.refresh(requireVerification: true) }
             }
+        }
+        .task(id: profile.name) {
+            do { try await Task.sleep(nanoseconds: 600_000_000) }
+            catch { return }
+            await access.syncName()
         }
         .task {
             while !Task.isCancelled {

@@ -2,14 +2,22 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Installation IDs are random UUIDs stored locally by the app. No personal details
-    // or credentials are stored in these records. Listing records requires admin IAM.
+    function isTogglerAdmin() {
+      return request.auth != null && request.auth.token.stukAdmin == true;
+    }
+    // Installation IDs are random UUIDs stored locally by the app.
+    // The entered profile name helps the administrator identify installations.
     match /installations/{installationID} {
       allow get: if true;
-      allow list, delete: if false;
+      allow list: if isTogglerAdmin();
+      allow delete: if false;
+      allow update: if isTogglerAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['disabled'])
+        && request.resource.data.disabled is bool;
       allow create: if installationID.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
-        && request.resource.data.keys().hasOnly(['disabled', 'platform', 'bundleID', 'appVersion', 'createdAt', 'lastSeenAt'])
+        && request.resource.data.keys().hasOnly(['disabled', 'platform', 'bundleID', 'appVersion', 'createdAt', 'lastSeenAt', 'name'])
         && request.resource.data.keys().hasAll(['disabled', 'platform', 'bundleID', 'appVersion', 'createdAt', 'lastSeenAt'])
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 200))
         && request.resource.data.disabled == false
         && request.resource.data.platform in ['ios', 'android']
         && request.resource.data.bundleID is string
@@ -18,7 +26,8 @@ service cloud.firestore {
         && request.resource.data.appVersion.size() <= 32
         && request.resource.data.createdAt == request.time
         && request.resource.data.lastSeenAt == request.time;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeenAt'])
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeenAt', 'name'])
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 200))
         && request.resource.data.lastSeenAt == request.time;
     }
 

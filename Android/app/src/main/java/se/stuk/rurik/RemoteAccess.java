@@ -104,6 +104,7 @@ final class RemoteAccess {
                 if (preferences.getBoolean("registered", false)) throw new IllegalStateException("Missing installation");
                 JSONObject fields = new JSONObject()
                     .put("disabled", new JSONObject().put("booleanValue", false))
+                    .put("name", string("Rurik Hagman"))
                     .put("platform", string("android"))
                     .put("bundleID", string(activity.getPackageName()))
                     .put("appVersion", string(BuildConfig.VERSION_NAME));
@@ -123,8 +124,9 @@ final class RemoteAccess {
                 disabled |= flag != null && flag.optBoolean("booleanValue", false);
             }
             JSONObject heartbeat = new JSONObject()
-                .put("update", new JSONObject().put("name", database + "/documents" + documentPath))
-                .put("updateMask", new JSONObject().put("fieldPaths", new JSONArray()))
+                .put("update", new JSONObject().put("name", database + "/documents" + documentPath)
+                    .put("fields", new JSONObject().put("name", string("Rurik Hagman"))))
+                .put("updateMask", new JSONObject().put("fieldPaths", new JSONArray().put("name")))
                 .put("currentDocument", new JSONObject().put("exists", true))
                 .put("updateTransforms", new JSONArray().put(timestamp("lastSeenAt")));
             request(":commit", new JSONObject().put("writes", new JSONArray().put(heartbeat)), false);

@@ -93,6 +93,13 @@ def verify():
         data = checked('https://firestore.googleapis.com/v1/' + name, admin=False)
         assert data['fields']['disabled']['booleanValue'] is True
         print('PASS: heartbeat preserves disabled access')
+        checked(FIRESTORE + ':commit', 'POST', {'writes': [{'update': {'name': name, 'fields': {'name': {'stringValue': 'Changed Name'}}},
+                'updateMask': {'fieldPaths': ['name']}, 'currentDocument': {'exists': True},
+                'updateTransforms': [{'fieldPath': 'lastSeenAt', 'setToServerValue': 'REQUEST_TIME'}]}]}, admin=False)
+        data = checked('https://firestore.googleapis.com/v1/' + name, admin=False)
+        assert data['fields']['name']['stringValue'] == 'Changed Name'
+        assert data['fields']['disabled']['booleanValue'] is True
+        print('PASS: entered name updates without changing disabled access')
         set_disabled(installation_id, False)
         data = checked('https://firestore.googleapis.com/v1/' + name, admin=False)
         assert data['fields']['disabled']['booleanValue'] is False
@@ -114,6 +121,7 @@ def list_installations():
             fields = document.get('fields', {})
             print(json.dumps({'id': document['name'].rsplit('/', 1)[-1],
                               'disabled': fields.get('disabled', {}).get('booleanValue'),
+                              'name': fields.get('name', {}).get('stringValue'),
                               'platform': fields.get('platform', {}).get('stringValue'),
                               'bundleID': fields.get('bundleID', {}).get('stringValue'),
                               'lastSeenAt': fields.get('lastSeenAt', {}).get('timestampValue')}))

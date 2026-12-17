@@ -10,7 +10,7 @@ Code defaults live in `Shared.swift`; saved settings take precedence. Editable a
 
 Cards open on the name side and reset to it when selecting or swiping to another card. The moving background says **STUK** without the domain suffix, using lettering matched to the original logo.
 
-Every new installation automatically registers enabled in Firebase project `stuk-f94a0`. A successful server check is required before opening and after returning to the foreground. Access is checked every 30 seconds, with live disable updates on iOS. An internet connection is required. See [remote access controls](../backend/README.md) to disable or enable installations. The installation ID appears in Settings and on the blocked screen.
+Every new installation automatically registers enabled in Firebase project `stuk-f94a0`. A successful server check is required before opening and after returning to the foreground. Access is checked every 30 seconds, with live disable updates on iOS. An internet connection is required. See [remote access controls](../backend/README.md) to disable or enable installations. The installation ID appears in Settings and on the blocked screen. Firestore also shows the name entered in settings, updated after edits even while host mode is enabled.
 
 ## Xcode
 

@@ -2,7 +2,7 @@
 
 Project: `stuk-f94a0`, Firestore database `(default)`.
 
-Both version 1.1 downloads register an installation on first launch, enabled automatically. Each installation stores a random UUID locally and creates `installations/{UUID}` with `disabled: false`, platform, bundle ID, app version, creation time, and last-seen time. Installation records contain no name, personal number, password, or administrator credential.
+Both version 1.1 downloads register an installation on first launch, enabled automatically. Each installation stores a random UUID locally and creates `installations/{UUID}` with `disabled: false`, platform, bundle ID, app version, creation time, and last-seen time. The `name` field shows the entered profile name (including when host mode is on). Name edits sync after a short typing pause, with retries on subsequent access checks. Android reports its fixed profile name. Records contain no personal number, password, or administrator credential.
 
 The app must verify access with the server before opening and whenever it returns to the foreground. It rechecks every 30 seconds while active. The iPhone app also listens for live access changes. Failed verification blocks the interface and offers retry; cached data alone cannot unlock it. The existing `users/{personNumber}.disabled` switches remain effective as well. If a previously registered installation record is deleted, the app blocks rather than creating a new enabled record.
 
